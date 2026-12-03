@@ -43,6 +43,9 @@ def current_person() -> str:
 def approve(store: Store, subject: str, action: str, digest: str, prompt: Callable[[str], str] | None = None,
             stream: TextIO | None = None, approver: str | None = None, now: float | None = None, details: str = "") -> None:
     """Records an approval after the person confirmed it. `prompt` is injected by tests; the real one needs a terminal."""
+    if len(digest) < CONFIRM_LENGTH:
+        # an empty or short digest would be "confirmed" by an empty or equally short answer: there is nothing exact to approve
+        raise ApprovalError("the digest of the thing to approve is too short to be confirmed: nothing was approved")
     stream = stream or sys.stdin
     if prompt is None:
         if not stream.isatty():
