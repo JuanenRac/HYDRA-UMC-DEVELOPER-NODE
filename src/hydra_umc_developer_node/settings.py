@@ -217,7 +217,10 @@ def _convert(section: str, key: str, kind: str, value: Any) -> Any:
     if kind == "float":
         if isinstance(value, bool) or not isinstance(value, (int, float)):
             raise SettingsError(f"{where} must be a number")
-        return float(value)
+        try:
+            return float(value)
+        except OverflowError as exc:  # an integer too large for a float
+            raise SettingsError(f"{where} is too large to be a number") from exc
     if kind == "str":
         if not isinstance(value, str):
             raise SettingsError(f"{where} must be text")

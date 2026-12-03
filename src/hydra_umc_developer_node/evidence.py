@@ -87,6 +87,14 @@ def read_secret(settings: IngestSettings, environ: Mapping[str, str]) -> str:
     return value
 
 
+def _finite(value: int | float) -> bool:
+    """Whether a number is finite; an integer too large for a float (JSON allows any size) is not, instead of raising OverflowError."""
+    try:
+        return math.isfinite(value)
+    except OverflowError:
+        return False
+
+
 def _signing_bytes(body: dict[str, Any]) -> bytes:
     return json.dumps({key: value for key, value in body.items() if key != "mac"}, sort_keys=True, separators=(",", ":")).encode("utf-8")
 
@@ -109,7 +117,7 @@ def verify_message(message: Any, settings: IngestSettings, secret: str, store: S
     if message.get("to_node") != settings.expected_to_node:
         raise EvidenceError("the message is addressed to another node")
     sent_at = message.get("sent_at")
-    if (isinstance(sent_at, bool) or not isinstance(sent_at, (int, float)) or not math.isfinite(sent_at)
+    if (isinstance(sent_at, bool) or not isinstance(sent_at, (int, float)) or not _finite(sent_at)
             or abs(moment - sent_at) > settings.max_clock_skew_seconds):
         raise EvidenceError("the message is too old or too new")
     nonce = message.get("nonce")

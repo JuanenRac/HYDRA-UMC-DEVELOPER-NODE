@@ -56,4 +56,4 @@ jobs:
       - name: Run the tests under coverage (statements and branches)
         run: PYTHONPATH=src python -m coverage run --branch --source=src/hydra_umc_developer_node -m pytest tests -q
       - name: Report the coverage and fail under the floor
-        run: python -m coverage report -m --fail-under=90
+        run: python -m coverage report -m --fail-under=92
