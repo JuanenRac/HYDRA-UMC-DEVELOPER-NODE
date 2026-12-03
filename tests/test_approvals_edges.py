@@ -131,3 +131,16 @@ def test_an_approval_expires_after_the_minutes_of_the_configuration(store: Store
         approvals.require(store, "case-1", "run", DIGEST, 0, now=NOW + 1)  # a window of zero minutes accepts nothing that was approved before
     with pytest.raises(ApprovalError):
         approvals.require(store, "case-1", "run", DIGEST, -5, now=NOW)  # nor does a negative one
+
+
+def test_an_integer_too_large_for_a_float_is_a_refusal_in_the_settings_and_in_a_signed_message(store: Store) -> None:
+    from hydra_umc_developer_node import evidence
+    from hydra_umc_developer_node.settings import IngestSettings, SettingsError, parse_settings
+
+    with pytest.raises(SettingsError, match="too large"):
+        parse_settings({"checkouts": {"maxCacheGb": 10**400}})
+    secret = "s" * 40
+    message = {"contract_version": evidence.CONTRACT_VERSION, "kind": "incident", "to_node": "developer-node", "sent_at": 10**400, "nonce": "n1", "payload": {}}
+    message["mac"] = evidence.sign_message(message, secret)
+    with pytest.raises(evidence.EvidenceError, match="too old or too new"):
+        evidence.verify_message(message, IngestSettings(), secret, store, now=NOW)
