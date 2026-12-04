@@ -15,7 +15,6 @@ from __future__ import annotations
 import hashlib
 import hmac
 import json
-import math
 import re
 import time
 from collections.abc import Mapping
@@ -26,6 +25,7 @@ from .redaction import contains_secret
 from .schema import SchemaError, validate
 from .settings import IngestSettings
 from .store import Store
+from hydra_umc_developer_node.finite import is_finite
 
 CONTRACT_VERSION = "incident-transport/1"
 MIN_SECRET_LENGTH = 24
@@ -90,7 +90,7 @@ def read_secret(settings: IngestSettings, environ: Mapping[str, str]) -> str:
 def _finite(value: int | float) -> bool:
     """Whether a number is finite; an integer too large for a float (JSON allows any size) is not, instead of raising OverflowError."""
     try:
-        return math.isfinite(value)
+        return is_finite(value)
     except OverflowError:
         return False
 
