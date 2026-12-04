@@ -2,6 +2,10 @@
 
 All notable changes to this project are documented here.
 
+## [Unreleased]
+
+- **A number too large for a float is refused instead of failing with an overflow:** every check of a finite number now goes through one helper, and a test keeps `math.isfinite` from being called anywhere else in the package.
+
 ## [0.0.6] - Oversized numbers and short approval digests are refused
 
 - **An integer too large for a float is refused in the settings and in a signed message:** `checkouts.maxCacheGb` and the `sent_at` of an incident message raised an overflow error instead of a clear refusal.
