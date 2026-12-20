@@ -1,3 +1,5 @@
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+# GPL-3.0-or-later - see LICENSE
 """Simulation bench: a stream of signed messages from simulated technician nodes with injected faults (replays, tampering, a
 wrong secret, clock skew, a wrong destination) drawn from a fixed seed. Only the good, new ones may be accepted. No node, no network."""
 import random

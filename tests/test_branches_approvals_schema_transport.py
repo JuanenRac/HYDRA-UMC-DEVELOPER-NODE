@@ -1,3 +1,5 @@
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+# GPL-3.0-or-later - see LICENSE
 """Branches that were not covered: the approval gate, the small schema checker and every refusal of a signed transport message."""
 import io
 from pathlib import Path

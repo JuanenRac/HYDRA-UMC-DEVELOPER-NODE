@@ -1,3 +1,5 @@
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+# GPL-3.0-or-later - see LICENSE
 """Helpers shared by the tests: a valid bundle, a signed message, a tiny git repository and a settings builder."""
 from __future__ import annotations
 

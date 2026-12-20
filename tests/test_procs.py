@@ -1,3 +1,5 @@
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+# GPL-3.0-or-later - see LICENSE
 """The bounded runner shared by the reproduction steps and the CI plugin: time, output, the tree of processes, and the script digest of the plan."""
 import sys
 import textwrap
