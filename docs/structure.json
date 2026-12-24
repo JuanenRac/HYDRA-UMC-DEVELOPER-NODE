@@ -272,6 +272,29 @@
           }
         },
         {
+          "name": "log_redaction.py",
+          "desc": {
+            "en": "shared secret redaction (SDK copy)",
+            "es": "ocultación común de secretos (copia del SDK)",
+            "de": "gemeinsame Schwärzung (SDK-Kopie)",
+            "fr": "masquage commun (copie du SDK)",
+            "it": "oscuramento comune (copia SDK)",
+            "ja": "共通の秘匿処理（SDKのコピー）",
+            "zh": "通用脱敏（SDK 副本）",
+            "pt": "ocultação comum (cópia do SDK)"
+          },
+          "tree_desc": {
+            "en": "shared secret redaction (SDK copy)",
+            "es": "ocultación común de secretos (copia del SDK)",
+            "de": "gemeinsame Schwärzung (SDK-Kopie)",
+            "fr": "masquage commun (copie du SDK)",
+            "it": "oscuramento comune (copia SDK)",
+            "ja": "共通の秘匿処理（SDKのコピー）",
+            "zh": "通用脱敏（SDK 副本）",
+            "pt": "ocultação comum (cópia do SDK)"
+          }
+        },
+        {
           "name": "redaction.py",
           "desc": {
             "en": "secret redaction",

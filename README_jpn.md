@@ -147,6 +147,7 @@ HYDRA-UMC-DEVELOPER-NODE/
 │   ├── approvals.py                担当者による承認
 │   ├── store.py                    ローカルDBとジャーナル
 │   ├── schema.py                   契約の検証
+│   ├── log_redaction.py            共通の秘匿処理（SDKのコピー）
 │   ├── redaction.py                秘密情報の秘匿
 │   └── i18n.py                     8言語のテキスト
 ├── contracts/                      JSON Schema の契約

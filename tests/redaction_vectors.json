@@ -1,0 +1,415 @@
+{
+  "description": "Cases every implementation of the secret redaction has to pass. 'text' is redact_secrets(input), 'json' is redact_json(input), 'lines' is redact_lines(input). The marker is [REDACTED].",
+  "marker": "[REDACTED]",
+  "text": [
+    {
+      "name": "env-password",
+      "input": "DB_PASSWORD=hunter2 host=db",
+      "expected": "DB_PASSWORD=[REDACTED] host=db"
+    },
+    {
+      "name": "env-quoted-spaces",
+      "input": "API_KEY = \"abc def ghi\" next=1",
+      "expected": "API_KEY = [REDACTED] next=1"
+    },
+    {
+      "name": "colon-token",
+      "input": "token: s3cr3tvalue",
+      "expected": "token: [REDACTED]"
+    },
+    {
+      "name": "json-string",
+      "input": "{\"password\": \"FAKE-pw\", \"user\": \"ana\"}",
+      "expected": "{\"password\": [REDACTED], \"user\": \"ana\"}"
+    },
+    {
+      "name": "json-number",
+      "input": "{\"secret\":12345,\"ok\":1}",
+      "expected": "{\"secret\":[REDACTED],\"ok\":1}"
+    },
+    {
+      "name": "json-nested-object",
+      "input": "{\"password\": {\"value\": \"FAKE\"}, \"x\": 1}",
+      "expected": "{\"password\": [REDACTED], \"x\": 1}"
+    },
+    {
+      "name": "json-nested-array",
+      "input": "{\"api_key\": [\"FAKE\", \"FAKE2\"], \"x\": 1}",
+      "expected": "{\"api_key\": [REDACTED], \"x\": 1}"
+    },
+    {
+      "name": "bearer-header",
+      "input": "Authorization: Bearer abc.def.ghi",
+      "expected": "Authorization: Bearer [REDACTED]"
+    },
+    {
+      "name": "basic-header",
+      "input": "Authorization: Basic dXNlcjpwYXNz",
+      "expected": "Authorization: Basic [REDACTED]"
+    },
+    {
+      "name": "basic-bare",
+      "input": "sent Basic dXNlcjpwYXNzd29yZA== to proxy",
+      "expected": "sent Basic [REDACTED] to proxy"
+    },
+    {
+      "name": "basic-in-prose-kept",
+      "input": "Basic configuration is required",
+      "expected": "Basic configuration is required"
+    },
+    {
+      "name": "url-password",
+      "input": "mqtt://admin:pa55w0rd@broker.local:1883/topic",
+      "expected": "mqtt://admin:[REDACTED]@broker.local:1883/topic"
+    },
+    {
+      "name": "url-token-userinfo",
+      "input": "https://gh\u0070_abcdefghijklmnopqrstuvwxyz0123456789@github.com/x/y.git",
+      "expected": "https://[REDACTED]@github.com/x/y.git"
+    },
+    {
+      "name": "url-no-credentials-kept",
+      "input": "https://example.com/path?a=1",
+      "expected": "https://example.com/path?a=1"
+    },
+    {
+      "name": "pem-complete",
+      "input": "before\n-----BEG\u0049N RSA PRIVATE KEY-----\nMIIEow\nabc\n-----END RSA PRIVATE KEY-----\nafter",
+      "expected": "before\n[REDACTED]\nafter"
+    },
+    {
+      "name": "pem-truncated",
+      "input": "log\n-----BEG\u0049N PRIVATE KEY-----\nMIIEvQIBADANBgkq",
+      "expected": "log\n[REDACTED]"
+    },
+    {
+      "name": "cookie",
+      "input": "Cookie: session=abc123; theme=dark\nHost: x",
+      "expected": "Cookie: [REDACTED]\nHost: x"
+    },
+    {
+      "name": "set-cookie",
+      "input": "Set-Cookie: sid=zzz; HttpOnly",
+      "expected": "Set-Cookie: [REDACTED]"
+    },
+    {
+      "name": "github-token",
+      "input": "pushed with gh\u0070_abcdefghijklmnopqrstuvwxyz0123456789 today",
+      "expected": "pushed with [REDACTED] today"
+    },
+    {
+      "name": "aws-key-id",
+      "input": "key AK\u0049AABCDEFGHIJKLMNOP leaked",
+      "expected": "key [REDACTED] leaked"
+    },
+    {
+      "name": "slack-token",
+      "input": "xox\u0062-1234567890-abcdef",
+      "expected": "[REDACTED]"
+    },
+    {
+      "name": "openai-key",
+      "input": "OPENAI s\u006b-proj-abc123def456ghi789jkl012mno345",
+      "expected": "OPENAI [REDACTED]"
+    },
+    {
+      "name": "jwt",
+      "input": "jwt eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.abcdefghijk end",
+      "expected": "jwt [REDACTED] end"
+    },
+    {
+      "name": "cli-flag-value",
+      "input": "run --password hunter2 --verbose",
+      "expected": "run --password [REDACTED] --verbose"
+    },
+    {
+      "name": "cli-short-flag",
+      "input": "tool -token abc123 -v",
+      "expected": "tool -token [REDACTED] -v"
+    },
+    {
+      "name": "cli-flag-before-flag-kept",
+      "input": "run --token --verbose",
+      "expected": "run --token --verbose"
+    },
+    {
+      "name": "hyphenated-phrase-kept",
+      "input": "sk-learn-style is a normal phrase",
+      "expected": "sk-learn-style is a normal phrase"
+    },
+    {
+      "name": "plain-text-kept",
+      "input": "Service hydra-umc-server is active (running) since Mon",
+      "expected": "Service hydra-umc-server is active (running) since Mon"
+    },
+    {
+      "name": "empty",
+      "input": "",
+      "expected": ""
+    },
+    {
+      "name": "two-secrets-one-line",
+      "input": "password=a token=b",
+      "expected": "password=[REDACTED] token=[REDACTED]"
+    },
+    {
+      "name": "authorization-word-kept",
+      "input": "authorization is required here",
+      "expected": "authorization is required here"
+    },
+    {
+      "name": "mosquitto-password-flag",
+      "input": "mosquitto_pub -h broker -u node -P Zq7mKp2Lw9xRt4 -t a",
+      "expected": "mosquitto_pub -h broker -u node -P [REDACTED] -t a"
+    },
+    {
+      "name": "sshpass-flag",
+      "input": "sshpass -p Zq7mKp2Lw9xRt4 ssh host",
+      "expected": "sshpass -p [REDACTED] ssh host"
+    },
+    {
+      "name": "curl-user-password",
+      "input": "curl -u admin:Zq7mKp2Lw9xRt4 http://device/x",
+      "expected": "curl -u admin:[REDACTED] http://device/x"
+    },
+    {
+      "name": "es-contrasena",
+      "input": "contraseña=Zq7mKp2Lw9xRt4",
+      "expected": "contraseña=[REDACTED]"
+    },
+    {
+      "name": "es-clave",
+      "input": "clave: Zq7mKp2Lw9xRt4",
+      "expected": "clave: [REDACTED]"
+    },
+    {
+      "name": "de-passwort",
+      "input": "Passwort=Zq7mKp2Lw9xRt4",
+      "expected": "Passwort=[REDACTED]"
+    },
+    {
+      "name": "pt-senha",
+      "input": "senha=Zq7mKp2Lw9xRt4",
+      "expected": "senha=[REDACTED]"
+    },
+    {
+      "name": "fr-mot-de-passe",
+      "input": "mot de passe: Zq7mKp2Lw9xRt4",
+      "expected": "mot de passe: [REDACTED]"
+    },
+    {
+      "name": "wpa-psk",
+      "input": "wpa_psk=\"Zq7mKp2Lw9xRt4\"",
+      "expected": "wpa_psk=[REDACTED]"
+    },
+    {
+      "name": "wifi-pass",
+      "input": "wifi_pass=Zq7mKp2Lw9xRt4",
+      "expected": "wifi_pass=[REDACTED]"
+    },
+    {
+      "name": "auth-key",
+      "input": "auth_key=Zq7mKp2Lw9xRt4",
+      "expected": "auth_key=[REDACTED]"
+    },
+    {
+      "name": "access-key",
+      "input": "access_key=Zq7mKp2Lw9xRt4",
+      "expected": "access_key=[REDACTED]"
+    },
+    {
+      "name": "query-key",
+      "input": "GET /x?key=Zq7mKp2Lw9xRt4&a=1",
+      "expected": "GET /x?key=[REDACTED]&a=1"
+    },
+    {
+      "name": "prose-password",
+      "input": "the password is Zq7mKp2Lw9xRt4 now",
+      "expected": "the password is [REDACTED] now"
+    },
+    {
+      "name": "walrus-literal",
+      "input": "password := \"Zq7mKp2Lw9xRt4\"",
+      "expected": "password := [REDACTED]"
+    },
+    {
+      "name": "call-with-a-literal-secret",
+      "input": "token = login(\"Zq7mKp2Lw9xRt4\")",
+      "expected": "token = [REDACTED]"
+    },
+    {
+      "name": "bearer-quoted-token",
+      "input": "Bearer \"Zq7mKp2Lw9xRt4\"",
+      "expected": "Bearer [REDACTED]"
+    },
+    {
+      "name": "code-multiline-call",
+      "input": "token = requests.post(",
+      "expected": "token = requests.post("
+    },
+    {
+      "name": "password-with-an-open-bracket",
+      "input": "api_key=abc.def(Zq7ghi",
+      "expected": "api_key=[REDACTED]"
+    },
+    {
+      "name": "code-token-from-file",
+      "input": "token = open(path).read().strip()",
+      "expected": "token = open(path).read().strip()"
+    },
+    {
+      "name": "code-bearer-concatenation",
+      "input": "headers = {\"Authorization\": \"Bearer \" + token}",
+      "expected": "headers = {\"Authorization\": \"Bearer \" + token}"
+    },
+    {
+      "name": "code-bearer-format",
+      "input": "req.add_header(\"Authorization\", f\"Bearer {token}\")",
+      "expected": "req.add_header(\"Authorization\", f\"Bearer {token}\")"
+    },
+    {
+      "name": "code-self-token",
+      "input": "self.token = token",
+      "expected": "self.token = token"
+    },
+    {
+      "name": "code-env-lookup",
+      "input": "password = os.environ[\"DB_PASSWORD\"]",
+      "expected": "password = os.environ[\"DB_PASSWORD\"]"
+    },
+    {
+      "name": "code-get-call",
+      "input": "secret = config.get(\"client_secret\")",
+      "expected": "secret = config.get(\"client_secret\")"
+    },
+    {
+      "name": "code-annotation",
+      "input": "def login(password: str) -> None:",
+      "expected": "def login(password: str) -> None:"
+    },
+    {
+      "name": "code-comparison",
+      "input": "if token == expected_token:",
+      "expected": "if token == expected_token:"
+    },
+    {
+      "name": "code-none",
+      "input": "token = None",
+      "expected": "token = None"
+    },
+    {
+      "name": "code-keyword-argument",
+      "input": "connect(password=password, token=get_token())",
+      "expected": "connect(password=password, token=get_token())"
+    },
+    {
+      "name": "prose-password-wrong",
+      "input": "the password is wrong",
+      "expected": "the password is wrong"
+    },
+    {
+      "name": "log-pass-line",
+      "input": "PASS: test_login and 3 passed",
+      "expected": "PASS: test_login and 3 passed"
+    },
+    {
+      "name": "mkdir-and-ssh-port",
+      "input": "mkdir -p /tmp/a && ssh -p 22 host",
+      "expected": "mkdir -p /tmp/a && ssh -p 22 host"
+    },
+    {
+      "name": "enclave-word",
+      "input": "enclave: ready",
+      "expected": "enclave: ready"
+    },
+    {
+      "name": "variable-argument",
+      "input": "sshpass -p \"$PASSWORD\" ssh host",
+      "expected": "sshpass -p \"$PASSWORD\" ssh host"
+    }
+  ],
+  "json": [
+    {
+      "name": "json-secret-key-value",
+      "input": {
+        "password": "x",
+        "user": "ana"
+      },
+      "expected": {
+        "password": "[REDACTED]",
+        "user": "ana"
+      }
+    },
+    {
+      "name": "json-nested",
+      "input": {
+        "a": [
+          {
+            "token": "t",
+            "n": 1
+          },
+          "Bearer zzz"
+        ]
+      },
+      "expected": {
+        "a": [
+          {
+            "token": "[REDACTED]",
+            "n": 1
+          },
+          "Bearer [REDACTED]"
+        ]
+      }
+    },
+    {
+      "name": "json-bool-kept",
+      "input": {
+        "secret": true,
+        "n": 2
+      },
+      "expected": {
+        "secret": true,
+        "n": 2
+      }
+    },
+    {
+      "name": "json-tuple-list",
+      "input": {
+        "x": [
+          "password=1",
+          "ok"
+        ]
+      },
+      "expected": {
+        "x": [
+          "password=[REDACTED]",
+          "ok"
+        ]
+      }
+    }
+  ],
+  "lines": [
+    {
+      "name": "pem-split-over-lines",
+      "input": [
+        "a",
+        "-----BEG\u0049N PRIVATE KEY-----",
+        "MIIE",
+        "-----END PRIVATE KEY-----",
+        "b"
+      ],
+      "expected": [
+        "a",
+        "[REDACTED]",
+        "b"
+      ]
+    }
+  ],
+  "split": [
+    {"name": "google-api-key", "parts": ["key AI", "za", "FAKEFAKEFAKEFAKEFAKEFAKEFAKEFAKEFAKE", " end"], "expected": "key [REDACTED] end"},
+    {"name": "stripe-key", "parts": ["sk_", "live_", "FAKEFAKEFAKEFAKEFAKEFAKE"], "expected": "[REDACTED]"},
+    {"name": "gitlab-token", "parts": ["glp", "at-", "FAKEFAKEFAKEFAKEFAKEFAKE"], "expected": "[REDACTED]"},
+    {"name": "huggingface-token", "parts": ["h", "f_", "FAKEFAKEFAKEFAKEFAKEFAKEFAKEFAKEFAKE"], "expected": "[REDACTED]"},
+    {"name": "telegram-bot-url", "parts": ["https://api.telegram.org/bot12345", "6789:AA", "FAKEFAKEFAKEFAKEFAKEFAKEFAKEFAKEFAKE", "/getMe"], "expected": "https://api.telegram.org/bot[REDACTED]/getMe"}
+  ]
+}

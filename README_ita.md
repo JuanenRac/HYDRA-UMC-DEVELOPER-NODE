@@ -147,6 +147,7 @@ HYDRA-UMC-DEVELOPER-NODE/
 │   ├── approvals.py                approvazione di una persona
 │   ├── store.py                    database locale e registro
 │   ├── schema.py                   verifica dei contratti
+│   ├── log_redaction.py            oscuramento comune (copia SDK)
 │   ├── redaction.py                oscuramento dei segreti
 │   └── i18n.py                     testi in otto lingue
 ├── contracts/                      contratti JSON Schema
