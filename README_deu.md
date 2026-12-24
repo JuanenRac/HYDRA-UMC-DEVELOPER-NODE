@@ -147,6 +147,7 @@ HYDRA-UMC-DEVELOPER-NODE/
 │   ├── approvals.py                Freigabe durch einen Menschen
 │   ├── store.py                    lokale Datenbank und Journal
 │   ├── schema.py                   Vertragsprüfung
+│   ├── log_redaction.py            gemeinsame Schwärzung (SDK-Kopie)
 │   ├── redaction.py                Schwärzung von Geheimnissen
 │   └── i18n.py                     Texte in acht Sprachen
 ├── contracts/                      JSON-Schema-Verträge

@@ -4,6 +4,11 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+### Fixed
+
+- **Secrets are masked with the shared redaction of the SDK** (`log_redaction.py`, kept identical by the SDK), which covers many more formats; every format the node already masked is still masked. The mask is now `[REDACTED]` and the name of the field stays readable.
+- **An evidence bundle is also checked field by field:** a secret under its own name in the document is refused.
+
 ### Changed
 
 - The lock of the shared tools records the current text of `tools/status_lights.py` and `tools/universal_readme_check.py`.

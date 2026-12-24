@@ -147,6 +147,7 @@ HYDRA-UMC-DEVELOPER-NODE/
 │   ├── approvals.py                由人工批准
 │   ├── store.py                    本地数据库与日志
 │   ├── schema.py                   合约校验
+│   ├── log_redaction.py            通用脱敏（SDK 副本）
 │   ├── redaction.py                机密脱敏
 │   └── i18n.py                     八种语言的文本
 ├── contracts/                      JSON Schema 合约
