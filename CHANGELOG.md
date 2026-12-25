@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+## [0.0.9] - Shared secret redaction and checked evidence bundles
+
 ### Fixed
 
 - **Secrets are masked with the shared redaction of the SDK** (`log_redaction.py`, kept identical by the SDK), which covers many more formats; every format the node already masked is still masked. The mask is now `[REDACTED]` and the name of the field stays readable.
