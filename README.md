@@ -90,6 +90,16 @@ This version ships five independent pieces:
   <img src="images/architecture.svg" alt="HYDRA-UMC-DEVELOPER-NODE architecture" width="100%">
 </p>
 
+## 🖼️ Screenshots
+
+Captured on a test bench with made-up sample data and no real installation behind them.
+
+<p align="center">
+  <img src="images/screenshots/config.png" alt="Configuration check" width="100%">
+</p>
+
+<p align="center"><em>`config check` validates the configuration and lists the switches that are closed; all of them are closed by default.</em></p>
+
 ## 🚀 Quick start
 
 Requires Python 3.11 or newer.
@@ -155,7 +165,7 @@ HYDRA-UMC-DEVELOPER-NODE/
 ├── configs/                        example configuration, all closed
 ├── docs/                           documents of the project
 ├── tools/                          project tools and CI checks
-├── images/                         Media and app icons
+├── images/                         README banner and screenshots
 ├── .github/                        CI workflow and issue templates
 ├── build.sh / build.bat            venv + editable install + compile-check + tests
 ├── run.sh / run.bat                Forwards a real CLI command

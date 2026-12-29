@@ -90,6 +90,16 @@ HYDRA-UMC-DEVELOPER-NODE はエコシステムの開発ノードで、ノード�
   <img src="images/architecture.svg" alt="HYDRA-UMC-DEVELOPER-NODE architecture" width="100%">
 </p>
 
+## 🖼️ スクリーンショット
+
+テストベンチで架空のサンプルデータを使って撮影したもので、実際の設備は接続されていません。
+
+<p align="center">
+  <img src="images/screenshots/config.png" alt="設定の確認" width="100%">
+</p>
+
+<p align="center"><em>`config check` は設定を検証し、閉じているスイッチを一覧表示します。既定ではすべて閉じています。</em></p>
+
 ## 🚀 クイックスタート
 
 Python 3.11 以上が必要です。
@@ -155,7 +165,7 @@ HYDRA-UMC-DEVELOPER-NODE/
 ├── configs/                        設定例（すべて閉）
 ├── docs/                           プロジェクトの文書
 ├── tools/                          プロジェクトのツールと CI の検査
-├── images/                         メディアとアプリアイコン
+├── images/                         README のバナーとスクリーンショット
 ├── .github/                        CI ワークフローと Issue テンプレート
 ├── build.sh / build.bat            venv + 編集可能インストール + コンパイルチェック + テスト
 ├── run.sh / run.bat                実際のCLIコマンドを転送
