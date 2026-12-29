@@ -90,6 +90,16 @@ O **HYDRA-UMC-DEVELOPER-NODE** é o nó de desenvolvimento do ecossistema: lê o
   <img src="images/architecture.svg" alt="HYDRA-UMC-DEVELOPER-NODE architecture" width="100%">
 </p>
 
+## 🖼️ Capturas de ecrã
+
+Capturadas numa bancada de testes com dados de exemplo inventados e sem qualquer instalação real por trás.
+
+<p align="center">
+  <img src="images/screenshots/config.png" alt="Verificação da configuração" width="100%">
+</p>
+
+<p align="center"><em>`config check` valida a configuração e enumera os interruptores fechados; por predefinição estão todos fechados.</em></p>
+
 ## 🚀 Início rápido
 
 Requer Python 3.11 ou superior.
@@ -155,7 +165,7 @@ HYDRA-UMC-DEVELOPER-NODE/
 ├── configs/                        configuração de exemplo, tudo fechado
 ├── docs/                           documentos do projeto
 ├── tools/                          ferramentas do projeto e verificações da CI
-├── images/                         Multimédia e ícones da aplicação
+├── images/                         Banner e capturas do README
 ├── .github/                        fluxo de CI e modelos de problemas
 ├── build.sh / build.bat            venv + instalação editável + verificação de compilação + testes
 ├── run.sh / run.bat                Reencaminha um comando real da CLI

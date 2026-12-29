@@ -1,0 +1,27 @@
+{
+  "screens": [
+    {
+      "file": "config.png",
+      "alt": {
+        "en": "Configuration check",
+        "es": "Comprobación de la configuración",
+        "fr": "Vérification de la configuration",
+        "it": "Verifica della configurazione",
+        "de": "Prüfung der Konfiguration",
+        "zh": "配置检查",
+        "ja": "設定の確認",
+        "pt": "Verificação da configuração"
+      },
+      "caption": {
+        "en": "`config check` validates the configuration and lists the switches that are closed; all of them are closed by default.",
+        "es": "`config check` valida la configuración y enumera los interruptores cerrados; de fábrica están todos cerrados.",
+        "fr": "`config check` valide la configuration et énumère les interrupteurs fermés ; par défaut, ils le sont tous.",
+        "it": "`config check` convalida la configurazione ed elenca gli interruttori chiusi; per impostazione predefinita lo sono tutti.",
+        "de": "`config check` prüft die Konfiguration und nennt die geschlossenen Schalter; standardmäßig sind alle geschlossen.",
+        "zh": "`config check` 校验配置并列出处于关闭状态的开关；默认全部关闭。",
+        "ja": "`config check` は設定を検証し、閉じているスイッチを一覧表示します。既定ではすべて閉じています。",
+        "pt": "`config check` valida a configuração e enumera os interruptores fechados; por predefinição estão todos fechados."
+      }
+    }
+  ]
+}

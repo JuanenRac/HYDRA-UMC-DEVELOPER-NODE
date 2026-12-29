@@ -8,6 +8,10 @@ All notable changes to this project are documented here.
 
 - The SDK is pinned to its release 0.8.0.2: every reference to HYDRA-UMC-SDK in this repository names the tag v0.8.0.2.
 
+### Added
+
+- A screenshot in the README, in the eight languages, from a real run with made-up sample data.
+
 - READMEs: the safety note says which real machines motion commands have moved (a 3D printer and a pick and place machine, not a CNC or a laser).
 
 ## [0.0.9] - Shared secret redaction and checked evidence bundles
