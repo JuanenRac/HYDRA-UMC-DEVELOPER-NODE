@@ -14,7 +14,7 @@ from hydra_umc_developer_node import plugin_full, repro
 from hydra_umc_developer_node.checkouts import CheckoutCache
 from hydra_umc_developer_node.procs import run_bounded
 from hydra_umc_developer_node.redaction import redact_lines, secret_field
-from hydra_umc_developer_node.settings import CheckoutSettings, EcosystemCiFullSettings, ReproSettings
+from hydra_umc_developer_node.settings import CheckoutSettings, EcosystemCiFullSettings, ReproSettings, Settings
 from support import git, make_repo
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -98,6 +98,13 @@ def test_a_skipped_heavy_test_is_not_a_failure(tmp_path: Path, script: str, stat
     full = EcosystemCiFullSettings(tail_lines=20, max_output_bytes=100_000)
     outcome = plugin_full._execute({"argv": ["python", "t.py"]}, tmp_path, plugin_full.environment((), True), 30, full, None)  # noqa: SLF001
     assert outcome["status"] == status
+
+
+def test_the_documents_name_every_switch_and_the_one_way_out() -> None:
+    contract = (ROOT / "docs" / "PANEL_CONTRACT.md").read_text(encoding="utf-8")
+    assert all(f"`{name}`" in contract for name in Settings().switches())
+    for page in ("SECURITY_MODEL.md", "ARCHITECTURE.md"):
+        assert "panel push" in (ROOT / "docs" / page).read_text(encoding="utf-8"), page
 
 
 def test_code_is_not_a_secret_and_a_secret_names_its_field() -> None:
