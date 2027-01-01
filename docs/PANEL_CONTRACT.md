@@ -11,7 +11,7 @@ GPL-3.0-or-later - see LICENSE
 | Field | Meaning |
 |---|---|
 | `contract`, `version`, `language`, `generated_at` | The contract name, the node version, the language of `labels` and the time of the document. |
-| `switches` | The state of each part (`ingest`, `repro`, `checkouts`, `panel`, `ecosystemCi`, `ecosystemCiFull`). |
+| `switches` | The state of each part (`ingest`, `repro`, `checkouts`, `panel`, `serverPush`, `ecosystemCi`, `ecosystemCiFull`). |
 | `queue` | Cases by status, approvals not used yet, recorded runs. |
 | `journal` | The latest entries (id, time, kind, case, a short detail), newest first. |
 | `health` | Database integrity, size of the checkout cache against its limit, summary of the last ecosystem CI report and of the last complete one (`last_ci_full_report`). |

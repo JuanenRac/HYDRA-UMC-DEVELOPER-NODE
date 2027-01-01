@@ -107,10 +107,13 @@ class CheckoutCache:
         moment = time.time() if now is None else now
         meta_file = self.meta / f"{target.name}.json"
         if target.is_dir() and meta_file.is_file():
-            if _head(self.settings, target) == sha:
+            if _head(self.settings, target) != sha:
+                raise CheckoutError("the cached worktree is not at the commit it is named after; remove it and try again")
+            if _pristine(self.settings, target):
                 self._touch(meta_file, name, sha, moment)
                 return target, sha
-            raise CheckoutError("the cached worktree is not at the commit it is named after; remove it and try again")
+            # a file was changed, added or left behind (also an ignored one): the cache only ever gives the exact commit
+            self._remove(target.name, name)
         if target.exists():
             raise CheckoutError("a folder of that name is in the cache but is not one of ours")
         self.worktrees.mkdir(parents=True, exist_ok=True)
@@ -182,6 +185,14 @@ def _head(settings: CheckoutSettings, worktree: Path) -> str:
     except (OSError, subprocess.TimeoutExpired) as error:
         raise CheckoutError(f"git could not run: {error.__class__.__name__}") from error
     return result.stdout.strip()
+
+
+def _pristine(settings: CheckoutSettings, worktree: Path) -> bool:
+    """True when the files of the worktree are exactly those of its commit."""
+    status = _git(settings, ["-C", str(worktree), "status", "--porcelain", "--ignored", "--untracked-files=all"])
+    # a lower case letter or `S` in `ls-files -v` is a file git was told not to look at
+    hidden = any(line[:1].islower() or line[:1] == "S" for line in _git(settings, ["-C", str(worktree), "ls-files", "-v"]).splitlines())
+    return not status and not hidden
 
 
 def directory_size(path: Path) -> int:

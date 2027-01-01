@@ -22,7 +22,7 @@ from typing import Any
 
 from . import approvals
 from .procs import minimal_environment, run_bounded
-from .redaction import redact
+from .redaction import redact_lines
 from .schema import validate
 from .settings import EcosystemCiSettings
 from .store import Store
@@ -90,7 +90,7 @@ def _run_repo(workspace: Path, name: str, settings: EcosystemCiSettings, approve
         result = run_bounded([sys.executable, "-I", "tools/ci_validate.py"], folder, _environment(), settings.timeout_seconds, MAX_OUTPUT_BYTES)
     except OSError as error:
         return {"repo": name, "status": "error", "exit_code": None, "seconds": 0.0, "tail": [f"could not start: {error.__class__.__name__}"]}
-    lines = [redact(line) for line in result.output.decode("utf-8", "replace").splitlines() if line.strip()]
+    lines = [line for line in redact_lines(result.output.decode("utf-8", "replace").splitlines()) if line.strip()]
     if result.status == "timeout":
         return {"repo": name, "status": "error", "exit_code": None, "seconds": result.seconds, "tail": ["timeout"]}
     if result.status == "over":

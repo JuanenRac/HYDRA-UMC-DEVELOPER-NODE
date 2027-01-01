@@ -20,18 +20,16 @@ import hashlib
 import json
 import os
 import shutil
-import subprocess
 import sys
-import threading
 import time
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
 from . import approvals
-from .procs import kill_tree, minimal_environment
+from .procs import minimal_environment, run_bounded
 from .plugin_ci import PluginError
-from .redaction import redact
+from .redaction import redact_lines
 from .schema import validate
 from .settings import EcosystemCiFullSettings, EcosystemCiSettings
 from .store import Store
@@ -164,9 +162,6 @@ def environment(extra: tuple[str, ...], offline: bool) -> dict[str, str]:
     return kept
 
 
-_kill_tree = kill_tree  # the one implementation lives in procs.py
-
-
 def _argv(command: dict[str, Any]) -> list[str]:
     program = command["argv"][0]
     if program == "python":
@@ -177,63 +172,23 @@ def _argv(command: dict[str, Any]) -> list[str]:
 
 def _execute(command: dict[str, Any], folder: Path, env: dict[str, str], seconds: float, full: EcosystemCiFullSettings,
              on_start: Callable[[int], None] | None) -> dict[str, Any]:
-    started = time.monotonic()
-    extra: dict[str, Any] = {"creationflags": getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0)} if sys.platform == "win32" else {"start_new_session": True}
     try:
-        process = subprocess.Popen(_argv(command), cwd=str(folder), env=env, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
-                                   stderr=subprocess.STDOUT, **extra)
+        result = run_bounded(_argv(command), folder, env, seconds, full.max_output_bytes, on_start)
     except OSError as error:
         return {"status": "fail", "exit_code": None, "seconds": 0.0, "lines": [], "note": f"could not start: {error.__class__.__name__}"}
-    chunks: list[bytes] = []
-    state = {"total": 0, "over": False}
-
-    def read() -> None:
-        assert process.stdout is not None
-        while True:
-            block = process.stdout.read(8192)
-            if not block:
-                return
-            state["total"] += len(block)
-            if state["total"] > full.max_output_bytes:
-                state["over"] = True
-                return
-            chunks.append(block)
-
-    reader = threading.Thread(target=read, daemon=True)
-    reader.start()
-    status, note = "", ""
-    try:
-        if on_start is not None:
-            on_start(process.pid)
-        deadline = started + seconds
-        while process.poll() is None:
-            if state["over"]:
-                status, note = "fail", "output limit reached: the command was stopped"
-                break
-            if time.monotonic() >= deadline:
-                status, note = "timeout", "time limit reached: the command was stopped"
-                break
-            time.sleep(0.05)
-        if status:
-            _kill_tree(process)
-        else:
-            reader.join(timeout=5)
-            if state["over"]:
-                status, note = "fail", "output limit reached"
-    except BaseException:
-        _kill_tree(process)
-        raise
-    finally:
-        reader.join(timeout=2)
-        if process.stdout is not None:
-            process.stdout.close()
-    code = process.returncode
-    if not status:
-        status = "pass" if code == 0 else "fail"
-    text = b"".join(chunks).decode("utf-8", errors="replace")
-    lines = [redact(line)[:MAX_LINE] for line in text.splitlines() if line.strip()]
-    return {"status": status, "exit_code": code if status in ("pass", "fail") and not note else None, "seconds": round(time.monotonic() - started, 2),
-            "lines": lines[-full.tail_lines:], "note": note}
+    code = result.returncode
+    status, note = "pass" if code == 0 else "fail", ""
+    if result.status == "over":
+        status, note = "fail", "output limit reached: the command was stopped"
+    elif result.status == "timeout":
+        status, note = "timeout", "time limit reached: the command was stopped"
+    text = result.output.decode("utf-8", errors="replace")
+    # the whole text is redacted at once: a private key spans many lines
+    lines = [line for line in redact_lines(text.splitlines()) if line.strip()]
+    if status == "fail" and not note and code == 2 and any(line.startswith("BUILD_TEST=SKIPPED") for line in lines):
+        status, note = "skipped", "the test said it was skipped (BUILD_TEST=SKIPPED)"
+    return {"status": status, "exit_code": code if status in ("pass", "fail") and not note else None, "seconds": result.seconds,
+            "lines": [line[:MAX_LINE] for line in lines[-full.tail_lines:]], "note": note}
 
 
 def _result(repo: str, command: str, status: str, note: str = "", **more: Any) -> dict[str, Any]:

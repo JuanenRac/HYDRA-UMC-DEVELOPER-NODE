@@ -35,20 +35,54 @@ def redact(text: str) -> str:
     return text
 
 
-def _carries(value: object) -> bool:
+def redact_lines(lines: list[str]) -> list[str]:
+    """`redact` over the joined text, so that a secret that spans several lines (a private key) is seen as one."""
+    return redact("\n".join(lines)).split("\n") if lines else []
+
+
+# The second shape of `_ALSO` masks whatever follows `token:` or `password=`, code or not: right for the output of a command, too wide
+# to refuse a document by. The shared redaction already knows a real value from `token: str` or `secret: null`.
+_REFUSED = tuple(item for index, item in enumerate(_ALSO) if index != 1)
+
+
+def _is_secret(text: str) -> bool:
+    found = redact_secrets(text)
+    for pattern, replacement in _REFUSED:
+        found = pattern.sub(replacement, found)
+    return found != text
+
+
+def _find(value: object, path: str) -> str | None:
+    """The path of the first part of a document that carries a secret; a name that is itself the secret is not repeated."""
     if isinstance(value, str):
-        return redact(value) != value
+        return path if _is_secret(value) else None
     if isinstance(value, dict):
-        return redact_json(value) != value or any(_carries(key) or _carries(item) for key, item in value.items())
+        for key, item in value.items():
+            if _is_secret(key):
+                return f"{path} (a name)"
+            found = _find(item, f"{path}.{key}")
+            if found is not None:
+                return found
+            if redact_json({key: item}) != {key: item} and redact_json(item) == item and isinstance(item, (str, int, float)):
+                return f"{path}.{key}"
+        return None
     if isinstance(value, list):
-        return any(_carries(item) for item in value)
-    return False
+        for index, item in enumerate(value):
+            found = _find(item, f"{path}[{index}]")
+            if found is not None:
+                return found
+    return None
 
 
-def contains_secret(text: str) -> bool:
-    """True when the text, or any name or value of the JSON document it holds, has a secret that is not masked yet."""
+def secret_field(text: str) -> str | None:
+    """Where the text, or any name or value of the JSON document it holds, has a secret that is not masked yet (`$` is the whole);
+    None when it has none."""
     try:
         document = json.loads(text)
     except ValueError:
-        return redact(text) != text
-    return _carries(document)
+        return "$" if _is_secret(text) else None
+    return _find(document, "$")
+
+
+def contains_secret(text: str) -> bool:
+    return secret_field(text) is not None

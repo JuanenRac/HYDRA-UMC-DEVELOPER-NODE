@@ -21,7 +21,7 @@ from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
 
-from .redaction import contains_secret
+from .redaction import secret_field
 from .schema import SchemaError, validate
 from .settings import IngestSettings
 from .store import Store
@@ -60,8 +60,9 @@ def verify_bundle(bundle: Any) -> list[str]:
         raise EvidenceError(f"the bundle is not a valid EvidenceBundle: {error}") from error
     if not module.bundle_matches_checksum(bundle):
         raise EvidenceError("the checksum of the bundle is not that of its content: it was changed after it was assembled")
-    if contains_secret(json.dumps(bundle, ensure_ascii=False)):
-        raise EvidenceError("the bundle carries something that looks like a secret; it is refused instead of stored")
+    field = secret_field(json.dumps(bundle, ensure_ascii=False))
+    if field is not None:
+        raise EvidenceError(f"the field {field} of the bundle carries something that looks like a secret; it is refused instead of stored")
     return list(bundle["reproductionSteps"])
 
 

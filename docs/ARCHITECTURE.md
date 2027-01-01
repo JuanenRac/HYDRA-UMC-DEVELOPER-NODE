@@ -31,4 +31,4 @@ The developer node is the place where a failure found on a node of the ecosystem
 
 ## Where it stops
 
-The node does not apply a fix, does not push, does not talk to the network by itself (the only network access is `git` towards remotes the configuration lists) and does not expose a service. The panel is a contract only: the dashboard and the studio read the document, and this repository does not edit them.
+The node does not apply a fix, does not push, does not talk to the network by itself (network access is `git` towards remotes the configuration lists and, only with `serverPush.enabled`, the `panel push` a person runs, which sends the panel status document to HYDRA-UMC-SERVER) and does not expose a service. The panel is a contract only: the dashboard and the studio read the document, and this repository does not edit them.
