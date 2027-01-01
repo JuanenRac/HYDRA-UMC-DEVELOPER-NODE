@@ -175,7 +175,6 @@ def _repro(settings: Settings, args: argparse.Namespace) -> int:
     with _store(settings) as store:
         if args.command == "approve":
             store.get_case(args.case_id)
-            details = ""
             if bound:
                 if not args.phase:
                     raise repro.ReproError("the approval needs --phase before or after")
@@ -185,9 +184,7 @@ def _repro(settings: Settings, args: argparse.Namespace) -> int:
             else:
                 print(t("msg.approval_not_bound", args.lang), file=sys.stderr)
                 header = ""
-            lines = ([header] if header else []) + repro.describe(recipe)
-            details = redact("\n".join(lines)) + "\n"
-            print(details, end="")
+            print(repro.approval_text(recipe, header), end="")
             approvals.approve(store, args.case_id, repro.ACTION, digest)
             print(t("msg.approved", args.lang, what=f"{recipe['scenario_id']} {digest[:12]}"))
             return 0

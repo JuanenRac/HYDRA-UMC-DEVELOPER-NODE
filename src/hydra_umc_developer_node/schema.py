@@ -35,7 +35,7 @@ _TYPES: dict[str, tuple[type, ...]] = {
 def contracts_dir() -> Path:
     """The folder with the contract files: the repository checkout, or the copy that travels with the package."""
     here = Path(__file__).resolve()
-    for candidate in (here.parents[2] / "contracts", here.parent / "contracts"):
+    for candidate in (here.parent / "contracts", here.parents[2] / "contracts"):
         if candidate.is_dir():
             return candidate
     raise SchemaError("the contracts folder was not found")

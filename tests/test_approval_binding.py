@@ -26,7 +26,7 @@ def test_the_switch_off_approves_the_recipe_alone(tmp_path: Path) -> None:
 
 def test_every_command_and_folder_is_described() -> None:
     lines = repro.describe({"steps": [{"argv": ["make", "all"], "cwd": "sub"}, {"argv": ["run"]}]})
-    assert lines == ['  1. ["make", "all"]  [sub]', '  2. ["run"]  [.]']
+    assert lines == ['  1. ["make", "all"]  ["sub"]', '  2. ["run"]  ["."]']
 
 
 def test_the_commit_of_a_work_folder_is_checked(tmp_path: Path) -> None:

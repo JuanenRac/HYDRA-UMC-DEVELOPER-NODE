@@ -99,6 +99,9 @@ def _run_step(argv: list[str], cwd: Path, settings: ReproSettings) -> tuple[str,
     output = redact(result.output[-settings.max_output_bytes:].decode("utf-8", "replace"))
     if result.status == "timeout":
         return "timeout", None, output
+    if result.status == "over":
+        # the command was stopped: its exit code says nothing about the failure
+        return "error", None, "output limit reached: the command was stopped\n" + output
     return "ok", result.returncode, output
 
 
@@ -115,7 +118,18 @@ def approval_digest(recipe: dict[str, Any], settings: ReproSettings, phase: str,
 
 def describe(recipe: dict[str, Any]) -> list[str]:
     """Every command of the recipe and the folder it runs in, as the person approving must see them."""
-    return [f"  {number}. {json.dumps(step['argv'], ensure_ascii=False)}  [{step.get('cwd', '.')}]" for number, step in enumerate(recipe["steps"], 1)]
+    # ASCII JSON: no line break, control or bidirectional character of the recipe can change what the screen shows
+    return [f"  {number}. {json.dumps(step['argv'])}  [{json.dumps(step.get('cwd', '.'))}]" for number, step in enumerate(recipe["steps"], 1)]
+
+
+def approval_text(recipe: dict[str, Any], header: str = "") -> str:
+    """The text a person reads before approving. It is shown whole: a recipe that carries what looks like a secret is refused, because
+    masking it would hide part of a command from the person who approves it."""
+    lines = describe(recipe)
+    if redact("\n".join(lines)) != "\n".join(lines):
+        raise ReproError("a command or a folder of the recipe carries what looks like a secret: take it out of the recipe, "
+                         "because a command cannot be approved with a part of it hidden")
+    return "\n".join(([header] if header else []) + lines) + "\n"
 
 
 def verify_workdir(workdir: Path, fingerprint: str, allow_unverified: bool) -> bool:

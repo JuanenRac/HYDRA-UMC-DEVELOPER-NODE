@@ -4,6 +4,19 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+### Fixed
+
+- `repro approve` shows every command and folder whole and escaped, and refuses a recipe that carries what looks like a
+  secret instead of hiding part of a command from the person who approves it.
+- A repro step stopped by the output limit is an error, not a result.
+- A command that ends and leaves a process holding its output no longer blocks the run: what it started is ended.
+- A cached checkout with changed, added or ignored files is made again from its commit.
+- The contracts are part of the installed package.
+- Private keys that span several lines are masked in the reports of both CI modes.
+- An evidence bundle is not refused for `token: str` or `secret: null`, and the refusal names the field.
+- A heavy test that answers `BUILD_TEST=SKIPPED` with exit code 2 is reported as skipped, not failed.
+- The security model and the architecture say that `panel push` sends the status document to the server.
+
 ### Changed
 
 - The README files in the eight languages state the current number of automated tests, 278.

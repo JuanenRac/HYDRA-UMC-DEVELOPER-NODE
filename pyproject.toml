@@ -27,8 +27,13 @@ Homepage = "https://github.com/JuanenRac/HYDRA-UMC-DEVELOPER-NODE"
 [project.scripts]
 hydra-umc-developer-node = "hydra_umc_developer_node.cli:main"
 
-[tool.setuptools.packages.find]
-where = ["src"]
+# The contracts stay at the top of the repository and travel inside the installed package.
+[tool.setuptools]
+packages = ["hydra_umc_developer_node", "hydra_umc_developer_node.contracts"]
+package-dir = { "" = "src", "hydra_umc_developer_node.contracts" = "contracts" }
+
+[tool.setuptools.package-data]
+"hydra_umc_developer_node.contracts" = ["*.json"]
 
 [tool.ruff.lint]
 select = ["F", "E9", "B"]
